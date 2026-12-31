@@ -57,6 +57,8 @@ Every lesson carries one vocabulary word, mixed in among the others, and when th
 | Deep cut | 11.25% |
 | One in a krillion | 1.25% |
 
+The very first word is the exception: it's always one in a krillion.
+
 ![Vocabulary quiz](docs/quiz.png)
 
 Rarity isn't a judgment call. For an ordinary word it's the share of 220,000 people who recognized it in a [published study](https://doi.org/10.3758/s13428-018-1077-9): 80% or more is a schooler, 55% is rare, 30% is a deep cut, and anything below that is one in a krillion. Names, which the study leaves out, go by how often they appear on Wikipedia.

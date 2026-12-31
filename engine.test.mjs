@@ -240,8 +240,15 @@ test('every lesson has a vocabulary word, and its rarity follows the odds', () =
   assert.equal(draw(.99, [], fresh.slice(0, 3), false).name, 'd')
   assert.equal(draw(.1, due, [], false).name, 'missed')
   assert.equal(draw(.1, [], []), undefined)
-  // Over many lessons none goes without a word: mostly schooler, then rare, then the rest.
-  const profile = initial()
+  // The very first word is one in a krillion, whichever way the dice would have gone.
+  const rarityOf = name => vocabulary.find(v => v.word === name).rarity
+  const profile = initial(), firsts = new Set()
+  for (let i = 0; i < 200; i++) firsts.add(lesson(profile).quiz[0])
+  assert.ok(firsts.size > 5 && [...firsts].every(name => rarityOf(name) === 3))
+  // From then on, over many lessons none goes without a word: mostly schooler, then rare, then the rest.
+  const made = {text: 'lean', focus: 'l', quiz: [lesson(profile).quiz[0]], keys: []}
+  profile.reviews = finish(profile, type(made.text), made, false).reviews
+  profile.reviews[made.quiz[0]] = nextReview(profile.reviews[made.quiz[0]], true)
   const seen = [0, 0, 0, 0]
   let none = 0
   for (let i = 0; i < 3000; i++) {

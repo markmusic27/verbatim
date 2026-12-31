@@ -105,8 +105,10 @@ const capitalize=(s:string)=>s[0].toUpperCase()+s.slice(1)
 export function drawQuiz(p:Profile){
  const now=Date.now(),due=vocabulary.filter(v=>p.reviews[v.word]?.due<=now&&!learned(p.reviews[v.word]))
  const fresh=vocabulary.filter(v=>!v.basic&&!p.reviews[v.word]),quiz:Word[]=[]
+ // The very first word is always one in a krillion (a roll of 1 lands on the last rarity); the odds take over from there.
+ const first=!Object.keys(p.reviews).length
  for(let slot=0;slot<p.settings.quiz;slot++){
-  const word=draw(random(),due.filter(w=>!quiz.includes(w)),fresh.filter(w=>!quiz.includes(w)))
+  const word=draw(first&&!slot?1:random(),due.filter(w=>!quiz.includes(w)),fresh.filter(w=>!quiz.includes(w)))
   if(word)quiz.push(word)
  }
  return quiz
