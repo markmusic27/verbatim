@@ -1,0 +1,54 @@
+# Hosting Verbatim
+
+Use one Node process with persistent local disk. The public Vite build contains the sign-in screen and app code; the server signs the owner in with Google and protects the profile. A static host serving only `dist/` cannot authenticate the owner or store progress. Do not upload the database, the Google client secret or the server environment to a static host.
+
+## Local use
+
+Use Node 25 with built-in `node:sqlite` (an experimental warning is normal). From the project directory:
+
+```sh
+npm ci
+npm run build
+npm run local
+```
+
+Open `http://127.0.0.1:4178`. This explicitly runs `node server.mjs --local` **without login**, using a separate `~/.verbatim/local.sqlite`. Google is not contacted; the sign-in route just returns to the page. Only use it on a trusted computer; other local processes can access it. Never tunnel, publish or reverse-proxy this mode. For live development, run `npm run local` and `npm run dev` in separate terminals and use the Vite URL. Its `/api` proxy expects port 4178 and preserves the browser's Host header. Run `node --test server.test.mjs` for isolated HTTP and SQLite tests; they use a fake Google token endpoint.
+
+## Private profile on an HTTPS site
+
+1. Build with `npm ci && npm run build`. The runtime needs only `server.mjs`, the adjacent `dist/` directory and Node. Run as an unprivileged service user.
+2. Point sign-in at the Supabase project. Google sign-in goes through a Supabase project's Auth, so this server needs no Google client or secret of its own. In that project, under Authentication > URL Configuration, add `https://verbatim.day/api/auth/callback` to the Redirect URLs (without it, sign-in lands on the project's Site URL instead of here). The project's Google provider must be enabled, and if it restricts who may sign up, your address must be on its list.
+3. Set the service's environment, in the host's settings or in a `.env` file beside `server.mjs` (`npm start` reads it; see `.env.example`). `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` come from the Supabase project (Project Settings > API); the publishable key is not a secret, and the secret key is never needed. `OWNER_EMAIL` is the Google address allowed in; separate several with commas. Case does not matter. `APP_ORIGIN` is the exact public HTTPS origin, `https://verbatim.day`, without a path; the callback address is derived from it and must match the one added in step 2. Set `DATA_DIR` to a private, persistent directory outside the site, e.g. `/var/lib/verbatim` owned by the service user with mode `0700`; the default is `~/.verbatim` under the service account. Set `PORT` only to override `4178`.
+4. With those set, run `node server.mjs` under a process manager. **Do not pass `--local`.** Missing or invalid sign-in settings stop startup. Node listens on `127.0.0.1` only. Use a reverse proxy on the same machine for TLS and redirect HTTP to HTTPS. Keep the original Host and Origin, overwrite `X-Forwarded-Proto` with the actual scheme, allow at least 9 MiB per request and never cache `/api/` or log cookies, query strings on `/api/auth/` or bodies. The server must be able to reach the Supabase project over HTTPS.
+
+Example Caddy configuration for a dedicated domain with DNS pointed at the host:
+
+```caddyfile
+verbatim.day {
+    reverse_proxy 127.0.0.1:4178
+}
+```
+
+Caddy supplies the forwarded scheme by default. Use the HTTPS URL, not the internal HTTP port. A fresh `GET /api/session` should return `{"authenticated":false,"local":false}`; `GET /api/state` should return 401 until sign-in. Writes require the same browser Origin.
+
+Signing in goes to `/api/auth/google`, which sends the browser to the Supabase project, on to Google's account chooser, and back to `/api/auth/callback` with a one-time code. The server redeems that code itself (PKCE: only the browser that started the sign-in holds the matching verifier), requires a Google identity with a confirmed address, and only then compares the address with `OWNER_EMAIL`. The Supabase session is not kept; the server issues its own. There is no signup. Any other Google account is refused without a session, and the refusal never reveals the owner's address. To change the owner, edit `OWNER_EMAIL` and restart. Existing sessions stay valid until they expire or log out; to end them all at once, stop the server, delete the rows of the `sessions` table in `DATA_DIR/owner.sqlite`, and start it again.
+
+Sessions last 60 days and survive restarts (only their hashes are stored, in the same database). Logout revokes the current session. If a session ends mid-practice, the page keeps what was typed and offers Sign in, which opens Google in a new tab; once that tab says you are signed in, close it, and the page saves what was queued.
+
+## Public daily status
+
+`GET https://verbatim.day/api/today` needs no login and can be called from any site or script. It returns only `{"complete":true}` or `{"complete":false}`: whether today's active typing has reached 10 minutes. "Today" is the calendar day in the time zone chosen in Settings, and the route ignores query parameters, so it never exposes times, scores, words or earlier days.
+
+## Storage and backups
+
+The owner profile is one JSON object (up to 8 MiB) in `DATA_DIR/owner.sqlite`. Saving replaces the profile only if its version matches; a stale tab gets HTTP 409. Reload the latest state and reconcile changes instead of blindly retrying. Local and production databases are independent.
+
+SQLite is not encrypted by the app. Restrict disk access, keep encrypted backups outside the host and keep the `.env` file out of version control. For a live snapshot, use the SQLite CLI with a new private destination, for example:
+
+```sh
+umask 077
+sqlite3 /var/lib/verbatim/owner.sqlite ".backup '/private/backups/owner-YYYY-MM-DD.sqlite'"
+sqlite3 /private/backups/owner-YYYY-MM-DD.sqlite 'PRAGMA integrity_check;'
+```
+
+Replace the paths and date; check for `ok`. Alternatively, stop Node before copying the database and any SQLite sidecar files together. To restore a snapshot, stop Node, move the current database and sidecars aside, put the snapshot at `DATA_DIR/owner.sqlite` with service-user ownership and mode `0600`, restart and sign in to verify progress. Test restores periodically.

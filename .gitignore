@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env*
+!.env.example
+*.db*
+*.sqlite*
+data/
+.DS_Store
+
+# Working notes and scratch captures.
+PLAN-*.md
+/*.png

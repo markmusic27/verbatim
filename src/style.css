@@ -1,0 +1,330 @@
+@import 'tailwindcss';
+
+/* keybr's light theme, with its surfaces moved one step toward white: the page is white,
+   and keybr's page color becomes the keyboard frame and other quiet fills. */
+:root {
+  --bg: #fff; --panel: #f4f0f0; --line: #e9e1e1; --paper: #faf9f9; --white: #fff;
+  --ink: #282640; --label: #504c80; --value: #141320;
+  --muted: #8e8b98; --hit: #7a7786; --miss: #f33;
+  --accent: #3d475c; --accent-hover: #667699;
+  --good: #2a7e21; --bad: #a1464e; --slow: #c00; --fast: #60d788; --pointer: #4ba0f2;
+  --pinky-zone: #8ec07c; --ring-zone: #b8bb26; --middle-zone: #fabd2f;
+  --left-index-zone: #83a698; --right-index-zone: #d3869b; --thumb-zone: #d66354;
+  --chart-wpm: #6fb48c; --chart-accuracy: #ef522f; --chart-score: #ac71d0;
+  --ahead: #a09dab;
+  --sans: 'Open Sans', sans-serif;
+  --mono: 'Ubuntu Mono', ui-monospace, monospace;
+  --serif: 'Crimson Pro', Georgia, serif;
+  --round: 0;
+  color-scheme: light;
+}
+
+html, body, #root { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); }
+:root { --u: clamp(12px, min(1.1vw, 1.78vh), 18px); --top: max(calc(2.3 * var(--u)), calc(50vh - 20 * var(--u))); }
+body { font: var(--u)/1.5 var(--sans); font-synthesis: none; }
+code, .lines, .tile { font-family: var(--mono); font-variant-ligatures: none; }
+code { color: var(--value); white-space: nowrap; }
+p { margin: .75em 0 1em; }
+button, summary, select, input[type=range], input[type=checkbox], input[type=radio] { cursor: pointer; }
+button { border-radius: var(--round); transition: background-color .09s, border-color .09s, color .09s; }
+button:disabled { cursor: default; opacity: .5; }
+/* No focus rings anywhere: he asked for them gone, and this is a one-person, mouse-and-typing app. */
+:focus, :focus-visible { outline: none; }
+
+/* One fixed layout: the practice column, with navigation to its right. */
+.layout {
+  width: min(85.5em, calc(100% - 2em)); min-height: 100vh; margin: 0 auto;
+  display: grid; grid-template-columns: 10em minmax(0, 1fr) 10em; column-gap: 1em;
+  align-content: start; align-items: start;
+  padding: var(--top) 0 2.3em;
+}
+/* When a page is long, only its content scrolls: the navigation stays where it is, and the page's
+   title row stays at the top with the content passing underneath. */
+aside { position: sticky; top: var(--top); }
+.page-head { position: sticky; top: 0; z-index: 3; margin: calc(-1 * var(--top)) -3px 0; padding: var(--top) 3px .8em; background: var(--bg); border-bottom: 1px solid var(--line); }
+.page-head p { margin: .6em 0 0; }
+.workspace { grid-column: 2; min-width: 0; }
+
+/* ---- The practice screen, kept as keybr draws it ---- */
+.practice { position: relative; padding-top: 1.85em; min-height: 37em; }
+.statistics {
+  display: grid; grid-template-columns: 9em minmax(0, 1fr); column-gap: 1em; row-gap: .5em;
+  align-items: center; line-height: 1.5; min-height: 9.5em;
+}
+.statistics > .label { text-align: right; }
+.label { color: var(--label); }
+.positive { color: var(--good); }
+.negative { color: var(--bad); }
+.metric-row { display: flex; align-items: center; flex-wrap: wrap; gap: .35em 1em; }
+.metric-row > span { white-space: nowrap; }
+.key-strip { display: flex; gap: 1px; align-items: center; flex-wrap: wrap; }
+.tile {
+  display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; line-height: 1;
+  color: var(--value); background: var(--panel); cursor: help;
+}
+/* keybr blends its slow and fast key colors in OKLab by how close the key is to the target speed. */
+.tile.calibrated { background: color-mix(in oklab, var(--fast) var(--c), var(--slow)); }
+.tile.current { outline: 1px solid var(--label); z-index: 1; }
+.tile.locked { color: #b9b5c1; background: linear-gradient(135deg, transparent 47%, #dcd8e0 49% 51%, transparent 53%), var(--panel); }
+progress { appearance: none; border: 1px solid var(--line); background: transparent; width: min(33em, 100%); height: .75em; min-width: 0; }
+progress::-webkit-progress-bar { background: transparent; }
+progress::-webkit-progress-value { background: var(--fast); }
+progress::-moz-progress-bar { background: var(--fast); }
+.lines {
+  position: relative; margin: 1.62em 0 2.05em; min-height: 3.6em; max-height: 4.8em; overflow: hidden;
+  line-height: 1.2; letter-spacing: 0; user-select: none; cursor: text; scrollbar-width: none;
+}
+.lines.timed { height: 3.6em; }
+.word { display: inline-block; white-space: nowrap; vertical-align: top; }
+.word span { transition: color .12s; }
+/* Timed tests mark mistakes the way Monkeytype does. */
+/* The space after a word is its own box, so a word's underline stops at its last letter and never
+   joins the next word's. */
+.space { display: inline-block; }
+.word.flawed { text-decoration: underline; text-decoration-color: var(--miss); text-decoration-thickness: .06em; text-underline-offset: .2em; }
+.extra { color: #b3261e; }
+/* The card under a hovered key. */
+.key-strip { position: relative; }
+.metric-row.key-strip { gap: .35em 1em; }
+.key-card {
+  position: absolute; left: 0; top: calc(100% + .6em); z-index: 5; width: min(52em, 84vw); padding: 1.1em 1.3em .9em; cursor: default;
+  background: var(--bg); border: 1px solid var(--line); box-shadow: 0 1rem 3rem #28264018; animation: rise .1s ease-out;
+}
+.key-card .metric-row { flex-wrap: nowrap; }
+.key-card .tile { width: 2.1em; height: 2.1em; font-size: 1.25em; cursor: default; }
+.key-card p { margin: .7em 0 .5em; text-align: center; color: var(--label); }
+.trail { display: block; width: 100%; font: 11px var(--mono); fill: var(--hit); }
+.trail .grid { stroke: var(--line); }
+.trail .axis { stroke: var(--line); stroke-width: 2; }
+.trail .threshold { stroke: #d2649a; stroke-width: 1.5; }
+.trail .threshold-label { fill: #d2649a; }
+.trail .line { fill: none; stroke: var(--chart-wpm); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.trail circle { fill: var(--chart-wpm); }
+.cursor { position: absolute; left: 0; top: -.14em; height: .08em; background: var(--ink); transition: transform .08s ease-out, width .08s ease-out; pointer-events: none; }
+.cursor.missed { background: var(--miss); }
+/* Text waits in grey and turns to the ink colour as it is typed (the reverse of keybr). Letters skipped
+   in a test stay grey. */
+.lines { color: var(--ahead); }
+.correct { color: var(--ink); }
+.wrong { color: var(--miss); }
+.keyboard { display: block; width: min(44em, 95%); margin: auto; fill: var(--ink); font-family: var(--sans); user-select: none; }
+.keyboard .frame { fill: var(--panel); }
+.keyboard text { dominant-baseline: middle; }
+/* The circle is a hint, not a guide: it fades in only after a pause on a key, or at once after a miss. */
+.keyboard .pointer { fill: none; stroke: var(--pointer); stroke-width: 4; opacity: 0; animation: hint .2s ease-out 1.2s forwards; }
+.keyboard .pointer.now { animation-delay: 0s; }
+@keyframes hint { to { opacity: .8; } }
+.keyboard .key rect { transition: fill .1s; }
+.keyboard .key.down rect { fill: var(--ink); transition: none; }
+.keyboard .key.down text, .keyboard .key.down circle { fill: var(--bg); }
+
+/* ---- Everything around it: serif headings, mono text, hairlines, pills and soft cards ---- */
+aside, .page, dialog, .center, .notice, .error, .test-options { font-family: var(--mono); font-size: 1.07em; }
+aside { font-size: 1em; }
+h1, h2, h3, legend, .test-options span { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; color: var(--ink); }
+h2 { font-size: 2.1em; line-height: 1.15; margin: 0 0 .45em; }
+h3 { font-size: 1.45em; line-height: 1.2; }
+
+/* Crayon doodles from the sprite, tinted with the text color. */
+/* Crayon numerals from the same sprite, and the day streak they count. */
+.digit { display: inline-block; width: .6em; height: 1em; background: currentColor; mask: url('./icons.png') no-repeat; }
+.digits { display: inline-flex; }
+/* The goal bar, as keybr draws it: a box a shade darker than the page for what is left, and for what
+   is done a white box with a grey line just inside its edge. No green. */
+.goal-bar { position: relative; flex: none; width: min(33em, 62%); height: .8em; background: #f6f3f3; }
+.goal-bar .fill { position: absolute; inset: 0 auto 0 0; background: #fff; box-shadow: inset 0 0 0 1px #dcd3d3; }
+/* The streak is quiet: always the same pale grey, never animated, and absent when there is no streak. */
+.streak { display: inline-flex; align-items: center; gap: .02em; margin: -.3em 0 -.2em; font-size: 1.3em; color: #cfcad4; cursor: default; }
+.icon { display: inline-block; flex: none; width: 1.5em; height: 1.5em; background: currentColor; mask: url('./icons.png') no-repeat; vertical-align: middle; }
+.tools { position: absolute; top: 0; right: 0; display: flex; gap: .1em; }
+.tools button, .close, .round { display: grid; place-items: center; width: 2.4em; height: 2.4em; color: var(--ink); }
+/* No hover fill on icon buttons: the doodle itself fidgets, a little bigger and askew, a different way each. */
+.tools button:hover .icon, .close:hover .icon, .round:hover .icon, nav button:hover .icon, .logout:hover .icon { animation: fidget .52s steps(1) infinite; }
+.tools button:nth-child(2n):hover .icon, nav button:nth-child(2n):hover .icon { animation-delay: -.26s; animation-duration: .6s; }
+.tools button:nth-child(3n):hover .icon, nav button:nth-child(3n):hover .icon { animation-delay: -.13s; animation-duration: .46s; }
+@keyframes fidget {
+  0% { transform: rotate(-7deg) scale(1.1); } 25% { transform: rotate(5deg) scale(.96); }
+  50% { transform: rotate(-3deg) scale(1.13); } 75% { transform: rotate(8deg) scale(1.03); }
+}
+@media (prefers-reduced-motion: reduce) { .icon { animation: none !important; } }
+.tile:not(.calibrated, .locked) { background: var(--line); }
+.tools .icon { font-size: 1.25em; }
+
+/* Text buttons are outlined and square-cornered, like everything here; the filled one is a dialog's main action. */
+.page button, dialog button:not(.close), .center button, .test-options button, .error button { padding: .36em 1.05em; border: 1px solid var(--line); }
+.page button:hover:not(:disabled), dialog button:not(.close, .primary):hover:not(:disabled), .test-options button:hover, .error button:hover { border-color: #c9c3cf; background: var(--paper); }
+/* The chosen one of a set is filled, not outlined in ink. */
+button[aria-pressed=true], button[aria-pressed=true]:hover { border-color: var(--line); background: var(--panel); }
+/* Log out: the one red button. */
+.page button.danger { color: var(--bad); border-color: #dfb4b9; }
+.page button.danger:hover { background: #f8ebec; border-color: var(--bad); }
+.tools button[aria-pressed=true] { background: var(--panel); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--white); }
+button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+.actions { display: flex; align-items: center; justify-content: flex-end; gap: .6em; margin-top: 1.6em; }
+.segments { display: flex; gap: .4em; }
+.segments.views { margin-top: .9em; }
+.segments .gap { width: 1.2em; }
+
+aside { grid-column: 3; width: 100%; }
+nav { display: grid; gap: .2em; }
+nav button, .logout { display: flex; align-items: center; gap: .6em; width: 100%; padding: .36em .8em; border: 1px solid transparent; text-align: left; white-space: nowrap; }
+nav button:hover { border-color: var(--line); }
+nav button[aria-current] { border-color: var(--line); background: var(--paper); }
+
+.test-options { margin-bottom: 1.3em; }
+.test-options { gap: .35em; }
+.test-options span { font-size: 1.7em; line-height: 1; margin-right: .5em; }
+
+.page { padding: 0 1em 2em; min-height: 38em; }
+.page .statistics { margin: 1.2em 0 0; min-height: 0; grid-template-columns: 6.5em minmax(0, 1fr); }
+.tabs { display: flex; gap: .4em; margin: 2em 0 1.5em; }
+.soft, .page summary .label { color: var(--hit); }
+.plot { position: relative; margin: 1em 0 1.5em; }
+.plot svg { width: 100%; fill: var(--hit); font-size: 11px; }
+.tip { position: absolute; top: 0; padding: .45em .9em; font-size: .9em; background: var(--paper); border: 1px solid var(--line); border-radius: var(--round); pointer-events: none; }
+table { border-collapse: collapse; width: 100%; white-space: nowrap; }
+td, th { padding: .7em .6em; text-align: right; border-bottom: 1px solid var(--line); font-weight: 400; }
+th { color: var(--hit); font-size: .92em; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+th:last-child, td:last-child { padding-right: 0; }
+details { border-bottom: 1px solid var(--line); padding: .42em 0; }
+summary { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary code { font-size: 1.05em; }
+details p { margin: .4em 0; }
+details[open] { padding-bottom: .8em; }
+details button { margin-top: .3em; }
+
+/* A dialog never scrolls as a whole: its title and its buttons stay put and only the middle moves. */
+dialog {
+  width: 100%; max-width: min(36em, 94vw); max-height: 92vh; margin: auto; overflow: hidden;
+  background: var(--bg); color: var(--ink); border: 0;
+  box-shadow: 0 1.5rem 4rem #28264016;
+}
+dialog[open] { display: flex; flex-direction: column; animation: rise .14s ease-out; }
+dialog:focus { outline: none; }
+dialog::backdrop { background: #ffffff8c; backdrop-filter: blur(2.5px); }
+.dialog-inner, .dialog-inner > form { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.dialog-head { flex: none; padding: 1.8em 2.6em .5em; border: 1px solid var(--line); border-bottom: 0; }
+.dialog-head h2 { margin: 0; }
+.dialog-body { flex: 1; min-height: 0; padding: .3em 2.6em 1.3em; border-inline: 1px solid var(--line); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #dcd7df transparent; }
+.dialog-body > :first-child { margin-top: 0; }
+.dialog-body > :last-child { margin-bottom: 0; }
+.dialog-inner .actions { flex: none; min-height: 4.6em; margin: 0; padding: 1em 2.6em; background: var(--bg); border: 1px solid var(--line); transition: background-color .12s, border-color .12s; }
+.close { position: absolute; right: 1em; top: 1em; z-index: 2; }
+.close .icon { font-size: .8em; }
+fieldset { border-top: 1px solid var(--line); padding: .4em 0 0; margin-top: 1.3em; }
+legend { font-size: 1.4em; padding-right: .6em; }
+label { display: flex; gap: .6em; align-items: center; }
+fieldset > label { margin-top: .75em; }
+fieldset > label > *:first-child { margin-left: auto; }
+fieldset p { font-size: .92em; color: var(--hit); }
+.choice { cursor: pointer; }
+input { accent-color: var(--ink); }
+/* Checkboxes drawn here, so they are square like everything else. */
+input[type=checkbox] { appearance: none; flex: none; width: 1em; height: 1em; margin: 0; border: 1px solid var(--muted); background: var(--bg); }
+input[type=checkbox]:checked { border-color: var(--ink); background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.4 6.4 5 9l4.8-5.8' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='square'/%3E%3C/svg%3E") center / 86% no-repeat; }
+input[type=checkbox]:disabled { opacity: .4; }
+/* Sliders: a hairline with a small upright bar, not the system's round knob. */
+input[type=range] { appearance: none; width: 41%; height: 1.3em; background: transparent; }
+input[type=range]::-webkit-slider-runnable-track { height: 2px; background: var(--line); }
+input[type=range]::-webkit-slider-thumb { appearance: none; width: .5em; height: 1.15em; margin-top: calc(1px - .575em); background: var(--ink); }
+input[type=range]::-moz-range-track { height: 2px; background: var(--line); }
+input[type=range]::-moz-range-thumb { width: .5em; height: 1.15em; background: var(--ink); border: 0; border-radius: 0; }
+select {
+  appearance: none; max-width: 56%; padding: .36em 2.2em .36em .85em; border: 1px solid var(--line); border-radius: var(--round);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.8 6 6.2l4.5-4.4' fill='none' stroke='%23282640' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .8em center / .7em;
+}
+select:hover, select:focus { border-color: #c9c3cf; outline: none; }
+dialog .option { display: flex; gap: 1em; align-items: baseline; padding: .75em 1.1em; text-align: left; }
+/* Rarity: schooler grey, rare red, deep cut purple, one in a krillion in moving gold. */
+.rarity { font-family: var(--mono); font-size: .82em; letter-spacing: .03em; white-space: nowrap; }
+.rarity.r0 { color: #9d9aa6; }
+.rarity.archaic { color: #8c7355; }
+.rarity.r1 { color: #c8453b; }
+.rarity.r2 { color: #7b4fc9; }
+/* One in a krillion: fire-gold in hard-edged blocks, like a pixelated gradient. The bands (red-orange up
+   to yellow and back) are 8px wide on a 64px tile and step along 4px at a time; a 4px checker of pale
+   yellow sits over them as dither. */
+.rarity.r3 {
+  color: transparent;
+  background:
+    repeating-conic-gradient(#fff3a366 0 25%, #0000 0 50%) 0 0 / 4px 4px,
+    linear-gradient(90deg, #c92a0a 0 12.5%, #e8590c 0 25%, #f08c00 0 37.5%, #fab005 0 50%, #ffd43b 0 62.5%, #fab005 0 75%, #f08c00 0 87.5%, #e8590c 0) 0 0 / 64px 100%;
+  -webkit-background-clip: text; background-clip: text; animation: gold 1.3s steps(16) infinite;
+}
+@keyframes gold { to { background-position: 0 0, -64px 0; } }
+@media (prefers-reduced-motion: reduce) { .rarity.r3 { animation: none; } }
+.word-name, .tags { display: inline-flex; align-items: baseline; gap: 1em; }
+.dialog-head .tags { position: absolute; right: 4.4em; top: calc(1em / .9); height: calc(2.4em / .9); align-items: center; font-size: .9em; line-height: 1; }
+.dialog-head .rarity { font-size: 1em; }
+.option code { color: var(--hit); }
+dialog .option.unsure { color: var(--hit); border-style: dashed; border-color: #cfc6c6; }
+dialog .option.unsure.incorrect { border-color: var(--bad); }
+.dialog-head h2.quiz-word { font-size: 2.8em; margin: -.1em 0 .1em; }
+/* The quiz's verdict lives in the dialog's bottom band, which turns green or red. */
+.actions .verdict { display: flex; align-items: center; gap: .6em; margin-right: auto; }
+.dialog-inner .actions.hit { background: #e7f3e5; border-color: #a9d0a3; color: var(--good); }
+.dialog-inner .actions.slip { background: #f8ebec; border-color: #dfb4b9; color: var(--bad); }
+.actions.hit button.primary { background: var(--good); border-color: var(--good); }
+.actions.slip button.primary { background: var(--bad); border-color: var(--bad); }
+.actions.hit button.primary:hover, .actions.slip button.primary:hover { filter: brightness(1.12); }
+dialog p.example { margin: 1em 0 0; font-style: italic; }
+dialog p.soft { margin-bottom: 0; }
+.option:disabled { opacity: .6; }
+.option.right { border-color: var(--good); color: var(--good); opacity: 1; }
+.option.incorrect { border-color: var(--bad); color: var(--bad); opacity: 1; }
+
+.notice, .error {
+  position: fixed; top: 1.2em; left: 50%; z-index: 4; transform: translateX(-50%);
+  display: flex; gap: .7em; align-items: center; padding: .55em 1.3em;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--line);
+  animation: drop .18s ease-out;
+}
+.error { top: auto; bottom: 1.2em; padding-left: 1.4em; border-color: var(--bad); }
+
+.center { max-width: 21em; margin: 20vh auto 0; padding: 1em; text-align: center; justify-items: center; }
+.center button { padding: .45em 1.2em; }
+.google { display: inline-flex; align-items: center; margin-top: .5em; padding: .75em 2em; letter-spacing: .04em; border: 1px solid var(--line); border-radius: var(--round); background: var(--bg); transition: border-color .09s; }
+.google:hover { border-color: #c9c3cf; background: var(--paper); }
+
+/* Sign-in: a box holding the mark and the button, over a window full of practice text in crayon
+   handwriting that a cursor is working through. The grain is a tiled mask, which costs nothing to redraw. */
+.backdrop {
+  position: fixed; inset: -1.75vw -2vw -3vw -5.2vw; overflow: hidden; pointer-events: none; user-select: none;
+  font: 1.5vw/1.9 var(--mono); font-variant-ligatures: none; overflow-wrap: anywhere; color: #adadad;
+  mask: url('./grain.png') 0 0 / 128px;
+}
+.backdrop .typed { color: #767676; }
+.backdrop .next { color: var(--ink); text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .16em; }
+.banner {
+  position: relative; display: grid; justify-items: center; gap: 1.5em; width: fit-content; margin: 22vh auto 0; padding: 3em 4.6em 3.2em;
+  background: var(--bg); border: 1px solid var(--line); font-family: var(--mono); font-size: 1.07em; text-align: center;
+}
+.banner img { width: 5.5em; }
+.wordmark { font-size: 3.2em; line-height: 1; margin: 0; }
+.banner [role=alert] { color: var(--bad); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(.5em); } }
+@keyframes drop { from { opacity: 0; transform: translate(-50%, -.6em); } }
+
+/* Narrower windows: the left margin goes first, then navigation moves above the practice column. */
+@media (max-width: 1030px) {
+  .layout { grid-template-columns: 0 minmax(0, 1fr) 10em; column-gap: .75em; }
+  .layout.full { grid-template-columns: 1fr; }
+  .full .workspace { grid-column: 1; }
+  .keyboard { width: min(47em, 98%); }
+}
+@media (max-width: 860px) {
+  .layout { display: flex; flex-direction: column; padding: 1em 0; }
+  .workspace { width: 100%; }
+  aside { position: static; order: -1; display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.4em; }
+  .page-head { top: 0; margin-top: 0; padding-top: .5em; }
+  nav { display: flex; flex-wrap: wrap; }
+  nav button, .logout { width: auto; }
+  .logout { margin: 0; }
+  .statistics { grid-template-columns: 7em minmax(0, 1fr); }
+  .tile { width: 1.4em; height: 1.4em; }
+  .page { padding: 0; }
+}
