@@ -109,6 +109,9 @@ const master=portrait('#000000',`<rect width="48" height="48" fill="${tile}"/>`)
 const shrunk=size=>png(svg(size,size,`<image width="${size}" height="${size}" image-rendering="optimizeQuality" xlink:href="data:image/png;base64,${master.toString('base64')}"/>`),size)
 const favicons=Object.fromEntries([180,192,512].map(size=>[size,size===512?master:shrunk(size)]))
 const mascot=png(svg(48,48,crayon('fav',11,{ink,speck:.3,weight:.1})+draw(keyboard,'fav')),360)
+// What a link to the site shows in Messages and other chats: the same flat tile, wide, with him small in the middle.
+const figure=portrait('#000000').toString('base64')
+const social=png(svg(1200,630,`<rect width="1200" height="630" fill="${tile}"/><image x="465" y="180" width="270" height="270" image-rendering="optimizeQuality" xlink:href="data:image/png;base64,${figure}"/>`),1200)
 
 // The sprite on disk before this build (or the one given as a third argument), kept for the sheet's
 // before-and-after; then write everything.
@@ -118,6 +121,7 @@ if(process.argv[2]!=='preview'){
  writeFileSync('src/icons.json',JSON.stringify(names))
  for(const size in favicons)writeFileSync(`public/icon-${size}.png`,favicons[size])
  writeFileSync('public/mascot.png',mascot)
+ writeFileSync('public/social.png',social)
 }
 
 // Raw pixels in and out, for scaling the sprite the way a browser does: resvg decodes (premultiplied RGBA),

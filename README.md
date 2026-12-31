@@ -35,7 +35,7 @@ $$
 
 with $n$ the number of timed hits in that lesson, so a lesson where the letter barely appeared barely moves it.
 
-A letter is **solid** once it has at least ten timed hits, $r$ is at or above the target speed (45 wpm by default) and its recent accuracy is at least 95%. Then:
+A letter is **solid** once it has at least ten timed hits, $r$ is at or above the target speed (60 wpm by default) and its recent accuracy is at least 95%. Then:
 
 - The lesson leans on the weakest letter that isn't solid. About every third word contains it.
 - The next letter unlocks only when every unlocked letter is solid.
@@ -48,15 +48,14 @@ Hovering a letter shows its history, with a least-squares curve fitted through i
 
 ## Vocabulary
 
-Most lessons are only typing. Some carry one vocabulary word, mixed in among the others, and when the lesson ends I'm asked what it means. How rare the word is decides how often it shows up:
+Every lesson carries one vocabulary word, mixed in among the others, and when the lesson ends I'm asked what it means. How rare the word is decides how often it shows up:
 
-| Outcome | Chance per lesson |
+| Rarity | Chance per lesson |
 | --- | --- |
-| No vocabulary word | 60% |
-| Schooler | 22% |
-| Rare | 13% |
-| Deep cut | 4.5% |
-| One in a krillion | 0.5% |
+| Schooler | 55% |
+| Rare | 32.5% |
+| Deep cut | 11.25% |
+| One in a krillion | 1.25% |
 
 ![Vocabulary quiz](docs/quiz.png)
 
@@ -85,7 +84,7 @@ Lessons stop on a wrong key, like keybr. The timed test doesn't: wrong letters g
 ## How it's built
 
 - **Front end:** React, TypeScript and Tailwind, built with Vite. The practice logic lives in `src/engine.ts` with no UI in it, which is why it's easy to test.
-- **Server:** one Node file, `server.mjs`, with no dependencies. It serves the built site and a small JSON API, and stores the profile in SQLite through Node's built-in `node:sqlite`.
+- **Server:** a small JSON API with no dependencies, in `app.mjs`. On my laptop it runs as one Node file, `server.mjs`, which also serves the built site and keeps the profile in SQLite through Node's built-in `node:sqlite`. On [verbatim.day](https://verbatim.day) the same API runs as a single Vercel function and keeps the profile in Supabase.
 - **Sign-in:** Google, through a Supabase project's Auth. The server redeems the sign-in itself with PKCE, checks the address against the one allowed owner, and then issues its own session cookie.
 - **Icons:** drawn in code. `scripts/icons.mjs` turns hand-placed SVG strokes into crayon with a displacement-and-grain filter and renders them into one sprite.
 - **Words:** `scripts/corpus.mjs` builds the 9,000-word practice list from a frequency ranking, filtered against an English dictionary.
@@ -104,7 +103,7 @@ npm run local     # http://localhost:4178, no sign-in, its own local database
 npm test
 ```
 
-To host it, copy `.env.example` to `.env`, fill it in, and run `npm start` behind an HTTPS proxy. [HOSTING.md](HOSTING.md) has the details.
+To host it, either deploy the repository to Vercel with a Supabase project for sign-in and storage, or run `npm start` on a machine of your own behind an HTTPS proxy. [HOSTING.md](HOSTING.md) has both.
 
 ## Credits
 

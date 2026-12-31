@@ -1,6 +1,22 @@
 # Hosting Verbatim
 
-Use one Node process with persistent local disk. The public Vite build contains the sign-in screen and app code; the server signs the owner in with Google and protects the profile. A static host serving only `dist/` cannot authenticate the owner or store progress. Do not upload the database, the Google client secret or the server environment to a static host.
+There are two ways to host it. Both sign the owner in with Google through a Supabase project and keep one private profile; they differ in where the profile lives.
+
+- **On Vercel** (how verbatim.day runs): Vercel serves the built page and runs the API as one function, and the profile lives in the Supabase project, because a function has no disk.
+- **On a machine of your own**: one Node process serves the page and the API, and the profile lives in a SQLite file beside it.
+
+A static host serving only `dist/` cannot sign anyone in or store progress. Never upload a database or the server's environment to one.
+
+## On Vercel
+
+1. **Storage.** Make a secret and keep it: `openssl rand -base64 32 | tr '+/' '-_' | tr -d '='`. Take its hash with `printf %s "$STORE_SECRET" | shasum -a 256`, put that hash in place of `STORE_SECRET_SHA256` on the last lines of [`supabase/verbatim.sql`](supabase/verbatim.sql), and run the file once in the Supabase project's SQL editor. It adds three tables (`verbatim_profile`, `verbatim_sessions`, `verbatim_key`) that no API key can read, and one function, `verbatim()`, that reads and writes them for whoever presents the secret. The project's own secret key is never used, so a leak of Verbatim's settings opens nothing but Verbatim's rows. Running the file again is safe and only replaces the hash.
+2. **Sign-in.** In the same project, under Authentication > URL Configuration, add `https://verbatim.day/api/auth/callback` to the Redirect URLs. The Google provider must be enabled, and if the project restricts who may sign up, your address must be on its list.
+3. **Settings.** In the Vercel project, under Environment Variables, set `APP_ORIGIN` (`https://verbatim.day`, exactly, no path), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `OWNER_EMAIL` (the Google address allowed in; several may be separated by commas) and `STORE_SECRET` (the secret from step 1, as a Secret). Redeploy after changing any of them.
+4. **Deploy.** Import the repository with the Vite preset. [`vercel.json`](vercel.json) sends every `/api/...` request to [`api/index.mjs`](api/index.mjs) and adds the security headers to the page. Point the domain at the project.
+
+The API answers only on the address in `APP_ORIGIN`; on the project's `vercel.app` address it answers 403, so use the real domain. A fresh `GET /api/session` should return `{"authenticated":false,"local":false}`. If it returns `{"error":"Server not configured"}`, a setting is missing or malformed and the function's log says which. A saved profile may be up to 4 MiB there (Vercel's request limit), which is over a hundred times what years of practice take.
+
+To end every session at once, run `delete from public.verbatim_sessions;` in the SQL editor. For a backup, `select data from public.verbatim_profile;` is the whole profile as JSON, the same file as Export data on the profile page.
 
 ## Local use
 
@@ -12,9 +28,9 @@ npm run build
 npm run local
 ```
 
-Open `http://127.0.0.1:4178`. This explicitly runs `node server.mjs --local` **without login**, using a separate `~/.verbatim/local.sqlite`. Google is not contacted; the sign-in route just returns to the page. Only use it on a trusted computer; other local processes can access it. Never tunnel, publish or reverse-proxy this mode. For live development, run `npm run local` and `npm run dev` in separate terminals and use the Vite URL. Its `/api` proxy expects port 4178 and preserves the browser's Host header. Run `node --test server.test.mjs` for isolated HTTP and SQLite tests; they use a fake Google token endpoint.
+Open `http://127.0.0.1:4178`. This explicitly runs `node server.mjs --local` **without login**, using a separate `~/.verbatim/local.sqlite`. Google is not contacted; the sign-in route just returns to the page. Only use it on a trusted computer; other local processes can access it. Never tunnel, publish or reverse-proxy this mode. For live development, run `npm run local` and `npm run dev` in separate terminals and use the Vite URL. Its `/api` proxy expects port 4178 and preserves the browser's Host header. Run `npm test` for isolated tests of the API in both forms; they use a stand-in for Supabase.
 
-## Private profile on an HTTPS site
+## On a machine of your own
 
 1. Build with `npm ci && npm run build`. The runtime needs only `server.mjs`, the adjacent `dist/` directory and Node. Run as an unprivileged service user.
 2. Point sign-in at the Supabase project. Google sign-in goes through a Supabase project's Auth, so this server needs no Google client or secret of its own. In that project, under Authentication > URL Configuration, add `https://verbatim.day/api/auth/callback` to the Redirect URLs (without it, sign-in lands on the project's Site URL instead of here). The project's Google provider must be enabled, and if it restricts who may sign up, your address must be on its list.

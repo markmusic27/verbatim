@@ -122,7 +122,7 @@ export function PracticeSettings({profile,onApply,close}:{profile:Profile;onAppl
  {s.mode==='Guided'?<><label>Unlocked letters <input type="range" min={6} max={26} value={n} onChange={e=>unlock(+e.target.value)}/><code>{n}/26</code></label><p>The next letter unlocks once every unlocked letter holds {s.target} wpm at 95% recent accuracy over at least 10 timed hits. If an earlier letter slips, practice goes back to it.</p></>:<p>{s.mode==='Passages'?'Whole sentences with capitals and punctuation, and no numbers.':'Use the full alphabet, without waiting for unlocks.'}</p>}
  <label>Target speed <input type="range" min={15} max={150} step={5} value={s.target} onChange={e=>set({...s,target:+e.target.value})}/><code>{s.target} wpm</code></label>
  {select('length','Lesson length',[[80,'Short'],[140,'Standard'],[230,'Long']])}
- {select('quiz','Vocabulary',[[0,'Off'],[1,'A word in 40% of lessons'],[2,'Two chances a lesson']])}
+ {select('quiz','Vocabulary',[[0,'Off'],[1,'A word every lesson'],[2,'Two words every lesson']])}
  </fieldset>
  <fieldset><legend>Text and typing</legend><div className="grid grid-cols-2 gap-2">{check('capitals','Capitals',s.mode==='Passages')}{check('punctuation','Punctuation',s.mode==='Passages')}{check('numbers','Numbers',s.mode==='Passages')}{check('strict','Stop on mistakes')}{check('keyboard','Show keyboard')}{check('colors','Finger colors',!s.keyboard)}{check('circle','Circle the key when I pause',!s.keyboard)}</div>
  {select('size','Text size',[[1.5,'Small'],[2,'Standard'],[2.5,'Large'],[3,'Extra large']])}

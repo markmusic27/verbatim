@@ -225,21 +225,22 @@ test('a word remembers when it last came up, including records from before that 
   assert.equal(finish(initial(), type(made.text), made, false, 777).reviews.abjure.at, 777)
 })
 
-test('six lessons in ten have no vocabulary word; the rest follow the odds for each rarity', () => {
-  assert.deepEqual(odds, [.22, .13, .045, .005])
-  assert.deepEqual([0, .2199, .22, .3499, .35, .3949, .395, .3999, .4, .99].map(tierFor), [0, 0, 1, 1, 2, 2, 3, 3, -1, -1])
+test('every lesson has a vocabulary word, and its rarity follows the odds', () => {
+  assert.deepEqual(odds, [.55, .325, .1125, .0125])
+  assert.equal(odds.reduce((sum, share) => sum + share), 1)
+  assert.deepEqual([0, .5499, .55, .8749, .875, .9874, .9875, .9999999999999999].map(tierFor), [0, 0, 1, 1, 2, 2, 3, 3])
   const word = (name, rarity) => ({name, rarity})
   const fresh = [word('s', 0), word('r', 1), word('d', 2), word('k', 3)], due = [word('missed', 1)]
-  assert.equal(draw(.9, due, fresh), undefined)
   assert.equal(draw(.1, due, fresh, true).name, 's')
-  assert.equal(draw(.3, due, fresh, true).name, 'missed')
-  assert.equal(draw(.3, due, fresh, false).name, 'r')
-  assert.equal(draw(.399, due, fresh, false).name, 'k')
+  assert.equal(draw(.6, due, fresh, true).name, 'missed')
+  assert.equal(draw(.6, due, fresh, false).name, 'r')
+  assert.equal(draw(.9, due, fresh, false).name, 'd')
+  assert.equal(draw(.99, due, fresh, false).name, 'k')
   // A rarity with nothing left hands over to its nearest neighbour.
-  assert.equal(draw(.399, [], fresh.slice(0, 3), false).name, 'd')
+  assert.equal(draw(.99, [], fresh.slice(0, 3), false).name, 'd')
   assert.equal(draw(.1, due, [], false).name, 'missed')
   assert.equal(draw(.1, [], []), undefined)
-  // Over many lessons the share with a word comes out near 40%, mostly schooler, then rare.
+  // Over many lessons none goes without a word: mostly schooler, then rare, then the rest.
   const profile = initial()
   const seen = [0, 0, 0, 0]
   let none = 0
@@ -248,8 +249,8 @@ test('six lessons in ten have no vocabulary word; the rest follow the odds for e
     if (!name) none++
     else seen[vocabulary.find(v => v.word === name).rarity]++
   }
-  assert.ok(Math.abs(none / 3000 - .6) < .04, 'none ' + none)
-  assert.ok(Math.abs(seen[0] / 3000 - .22) < .035 && Math.abs(seen[1] / 3000 - .13) < .03, seen.join(' '))
+  assert.equal(none, 0)
+  assert.ok(Math.abs(seen[0] / 3000 - .55) < .04 && Math.abs(seen[1] / 3000 - .325) < .04, seen.join(' '))
   assert.ok(seen[2] > seen[3] && seen[1] > seen[2], seen.join(' '))
 })
 
@@ -261,4 +262,14 @@ test('the share of the vocabulary filled counts learned words among those lesson
   assert.deepEqual(filled({}, []), {done: 0, total: 0, percent: 0})
   const rolls = Array.from({length: 2000}, random)
   assert.ok(rolls.every(r => r >= 0 && r < 1) && new Set(rolls).size > 1990)
+})
+
+test('the target speed is 60 wpm by default; a profile on the old default moves up once', async () => {
+  const {paced} = await import('./src/engine.ts')
+  assert.equal(initial().settings.target, 60)
+  const {pace, ...before} = initial().settings, old = {...initial(), settings: {...before, target: 45}}
+  const moved = paced(old)
+  assert.equal(moved.settings.target, 60)
+  assert.equal(paced({...old, settings: {...before, target: 70}}).settings.target, 70)
+  assert.equal(paced({...moved, settings: {...moved.settings, target: 45}}).settings.target, 45)
 })

@@ -1,5 +1,5 @@
 import {loadVocabulary} from './book.ts'
-import {initial,prepare,type Profile} from './engine.ts'
+import {initial,paced,prepare,type Profile} from './engine.ts'
 
 export async function api(path:string,method='GET',body?:unknown){
  const res=await fetch(`/api/${path}`,{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined})
@@ -8,7 +8,7 @@ export async function api(path:string,method='GET',body?:unknown){
 }
 export async function load(){
  const session=await api('session');if(!session.authenticated)return null
- const [state]=await Promise.all([api('state'),loadVocabulary()]),profile=(state.data??initial()) as Profile
+ const [state]=await Promise.all([api('state'),loadVocabulary()]),profile=paced((state.data??initial()) as Profile)
  return {local:session.local as boolean,profile,version:state.version as number,first:await prepare(profile)}
 }
 // Collapse intermediate snapshots while a write is in flight, without racing versions.

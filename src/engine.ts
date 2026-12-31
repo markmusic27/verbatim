@@ -6,13 +6,19 @@ export const order='eniarltosudycghpmkbwfzvxqj'
 export const goal=600000
 // 'Passages' is the sentences mode: whole sentences with capitals and punctuation, and no numbers.
 export type Mode='Guided'|'All keys'|'Passages'
-export type Settings={mode:Mode; target:number; length:number; capitals:boolean; punctuation:boolean; numbers:boolean; keyboard:boolean; colors:boolean; circle:boolean; strict:boolean; quiz:number; size:number; duration:number; back?:Mode; zone:string}
+export type Settings={mode:Mode; target:number; length:number; capitals:boolean; punctuation:boolean; numbers:boolean; keyboard:boolean; colors:boolean; circle:boolean; strict:boolean; quiz:number; size:number; duration:number; back?:Mode; zone:string; pace?:60}
 export type KeyStat={n:number; bad:number; samples:number; ms:number; last:number; best:number; recent:number; accuracy:number}
 // at: when the word last came up in a lesson or was answered.
 export type Review={seen:number;right:number;attempts:number;due:number;level:number;at?:number}
 export type Result={at:number;mode:Mode|'Test';ms:number;active:number;correct:number;errors:number;wpm:number;accuracy:number;score:number;focus:string;speed:number}
 export type Profile={settings:Settings;unlocked:number;keys:Record<string,KeyStat>;days:Record<string,number>;reviews:Record<string,Review>;history:Result[];trails?:Record<string,number[]>;recent:string[];streak:number;bestStreak:number}
-export function initial():Profile{return {settings:{mode:'Guided',target:45,length:140,capitals:false,punctuation:false,numbers:false,keyboard:true,colors:true,circle:true,strict:true,quiz:1,size:2,duration:30,zone:Intl.DateTimeFormat().resolvedOptions().timeZone},unlocked:6,keys:{},days:{},reviews:{},history:[],recent:[],streak:0,bestStreak:0}}
+export function initial():Profile{return {settings:{mode:'Guided',target:60,pace:60,length:140,capitals:false,punctuation:false,numbers:false,keyboard:true,colors:true,circle:true,strict:true,quiz:1,size:2,duration:30,zone:Intl.DateTimeFormat().resolvedOptions().timeZone},unlocked:6,keys:{},days:{},reviews:{},history:[],recent:[],streak:0,bestStreak:0}}
+// The target speed was 45 wpm by default before it became 60. A profile still on 45 moves up once; the
+// mark (pace) then lets anyone who picks 45 keep it.
+export function paced(p:Profile):Profile{
+ if(p.settings.pace)return p
+ return {...p,settings:{...p.settings,target:p.settings.target===45?60:p.settings.target,pace:60}}
+}
 export function day(zone:string,at=Date.now()){return new Intl.DateTimeFormat('sv-SE',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:zone}).format(at)}
 // Days in a row with the goal reached. Today counts once it is done; until then yesterday's run still stands.
 // Today counts once it is done; until then the run so far still stands. One missed day is forgiven by
@@ -74,19 +80,19 @@ export function seenAt(review:Review,now=Date.now()){
 }
 // keys name what the text used (bare words, or '#n' for passage n), so later lessons can avoid repeats.
 export type Lesson={text:string;focus:string;quiz:string[];keys:string[]}
-// How often a lesson carries a vocabulary word, by rarity: schooler 22%, rare 13%, deep cut 4.5%, one in a
-// krillion 0.5%. The other 60% of lessons have no word and no quiz.
-export const odds=[.22,.13,.045,.005]
-// The rarity a roll of the dice (0 to 1) lands on, or -1 for no word.
+// Every lesson carries a vocabulary word. How rare it is: schooler 55%, rare 32.5%, deep cut 11.25%, one in
+// a krillion 1.25% (the old 22 : 13 : 4.5 : 0.5, now that no lesson goes without).
+export const odds=[.55,.325,.1125,.0125]
+// The rarity a roll of the dice (0 to 1) lands on.
 export function tierFor(roll:number){
  let edge=0
- for(let tier=0;tier<odds.length;tier++){edge+=odds[tier];if(roll<edge)return tier}
- return -1
+ for(let tier=0;tier<odds.length-1;tier++){edge+=odds[tier];if(roll<edge)return tier}
+ return odds.length-1
 }
 // One word of the rolled rarity: half the time a missed word that is due again, otherwise a new one.
 // If that rarity has none left, the nearest rarity that has (the commoner one on a tie) stands in.
 export function draw<W extends {rarity:number}>(roll:number,due:W[],fresh:W[],again=random()<.5):W|undefined{
- const tier=tierFor(roll);if(tier<0)return undefined
+ const tier=tierFor(roll)
  const near=[0,1,2,3].sort((a,b)=>Math.abs(a-tier)-Math.abs(b-tier)||a-b)
  for(const t of near){
   const missed=pick(due.filter(w=>w.rarity===t)),unseen=pick(fresh.filter(w=>w.rarity===t))
