@@ -10,7 +10,7 @@ export function Goal({ms,p}:{ms:number;p:Profile}){
   :`${n}-day streak. Reach 10 minutes today to keep it. ${freeze?'One missed day would be covered by your freeze.':'Your freeze is used; it returns after seven goal days.'}`
  return <><span className="label">Daily goal:</span><div className="flex items-center gap-4" title={`${clock(ms)} of active typing today`}>
  <code>{Math.floor(ms/goal*100)}%/10 minutes</code><span className="goal-bar" role="progressbar" aria-label="Daily practice" aria-valuenow={Math.floor(ms/goal*100)}><span className="fill" style={{width:`${Math.min(1,ms/goal)*100}%`}}/></span>
- {n>0&&<span className="streak" title={note}><Icon name="flame"/><Digits n={n}/></span>}</div></>}
+ {n>0&&<span className={frozen?'streak frozen':'streak'} title={note}><Icon name="flame"/><Digits n={n}/></span>}</div></>}
 function Metric({name,value,prev,unit='',places=0}:{name:string;value?:number;prev?:number;unit?:string;places?:number}){
  const d=value!==undefined&&prev!==undefined?value-prev:0
  const fmt=(n:number)=>n.toLocaleString('en-US',{minimumFractionDigits:places,maximumFractionDigits:places})+unit

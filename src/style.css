@@ -133,8 +133,10 @@ h3 { font-size: 1.45em; line-height: 1.2; }
    is done a white box with a gray line just inside its edge. No green. */
 .goal-bar { position: relative; flex: none; width: min(33em, 62%); height: .8em; background: #f6f3f3; }
 .goal-bar .fill { position: absolute; inset: 0 auto 0 0; background: #fff; box-shadow: inset 0 0 0 1px #dcd3d3; }
-/* The streak is quiet: always the same pale gray, never animated, and absent when there is no streak. */
+/* The streak is quiet: pale gray, never animated, and absent when there is no streak. Frozen, it is icy
+   blue until the day's goal is reached. */
 .streak { display: inline-flex; align-items: center; gap: .02em; margin: -.3em 0 -.2em; font-size: 1.3em; color: #cfcad4; cursor: default; }
+.streak.frozen { color: #a6d3ee; }
 .icon { display: inline-block; flex: none; width: 1.5em; height: 1.5em; background: currentColor; mask: url('./icons.png') no-repeat; vertical-align: middle; }
 .tools { position: absolute; top: 0; right: 0; display: flex; gap: .1em; }
 .tools button, .close, .round { display: grid; place-items: center; width: 2.4em; height: 2.4em; color: var(--ink); }
