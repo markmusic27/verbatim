@@ -206,7 +206,7 @@ test('return=close answers a static page and still signs the owner in', async t 
   assert.doesNotMatch(res.text, /<script/i)
   assert.match(res.headers['content-security-policy'], /default-src 'self'/)
   const auth = { cookie: cookieNamed(res, '__Host-verbatim').split(';')[0] }
-  assert.deepEqual((await call('GET', '/api/state', undefined, auth)).json(), { version: 0, data: null })
+  assert.deepEqual((await call('GET', '/api/state', undefined, auth)).json(), { version: 0, data: null, local: false })
 })
 
 test('strangers, unconfirmed or non-Google accounts, forged or replayed callbacks and failures get no session', async t => {
@@ -263,7 +263,7 @@ test('one owner, protected reads and writes, and immediate logout', async t => {
   assert.equal((await call('PUT', '/api/state', { version: 0, data: {} })).status, 401)
   assert.equal((await call('POST', '/api/signup', {})).status, 404)
   const auth = await login(call)
-  assert.deepEqual((await call('GET', '/api/state', undefined, auth)).json(), { version: 0, data: null })
+  assert.deepEqual((await call('GET', '/api/state', undefined, auth)).json(), { version: 0, data: null, local: false })
   const out = await call('POST', '/api/logout', undefined, auth)
   assert.match(out.headers['set-cookie'][0], /^__Host-verbatim=; .*Max-Age=0/)
   assert.equal((await call('GET', '/api/state', undefined, auth)).status, 401)
@@ -279,13 +279,13 @@ test('concurrent updates cannot overwrite one another; the profile and sign-in s
   const winner = writes.findIndex(r => r.status === 200)
   assert.deepEqual(writes[winner].json(), { version: 1 })
   call = await start()
-  assert.deepEqual((await call('GET', '/api/state', undefined, auth)).json(), { version: 1, data: profiles[winner] })
+  assert.deepEqual((await call('GET', '/api/state', undefined, auth)).json(), { version: 1, data: profiles[winner], local: false })
   assert.equal((await call('GET', '/api/state', undefined, { cookie: '__Host-verbatim=' + 'A'.repeat(43) })).status, 401)
   await call('POST', '/api/logout', undefined, auth)
   call = await start()
   assert.equal((await call('GET', '/api/state', undefined, auth)).status, 401)
   call = await start(true)
-  assert.deepEqual((await call('GET', '/api/state')).json(), { version: 0, data: null })
+  assert.deepEqual((await call('GET', '/api/state')).json(), { version: 0, data: null, local: true })
 })
 
 test('enforces HTTPS proxy, canonical host, same origin and loopback-only local access', async t => {

@@ -3,10 +3,10 @@ import {createRoot} from 'react-dom/client'
 import {Icon,Rarity} from './Icon.tsx'
 import {SignIn} from './SignIn.tsx'
 import {choices,clock,day,emptyRun,finish,goal,nextReview,order,prepare,strike,type Lesson,type Profile,type Settings as Options} from './engine.ts'
-import {fill,vocabulary,type Word} from './book.ts'
+import {fill,loadVocabulary,vocabulary,type Word} from './book.ts'
 import {Practice,PracticeSettings} from './Practice.tsx'
 import {ProfilePage,Wordbook} from './Profile.tsx'
-import {api,load,writer,download} from './storage.ts'
+import {api,fetchState,instant,open,remember,writer,download,type Session} from './storage.ts'
 import '@fontsource/ubuntu-mono/latin-400.css'
 import '@fontsource/ubuntu-mono/latin-400-italic.css'
 import '@fontsource/open-sans/latin-400.css'
@@ -16,7 +16,6 @@ import './style.css'
 const nav={Practice:'practice',Profile:'profile','Typing Test':'test',Vocabulary:'vocabulary'}
 type Page=keyof typeof nav
 type Modal='settings'|'result'|'quiz'|null
-type Session=NonNullable<Awaited<ReturnType<typeof load>>>
 
 function Dialog({children,close}:{children:ReactNode;close:()=>void}){
  const ref=useRef<HTMLDialogElement>(null)
@@ -50,7 +49,7 @@ function App({session}:{session:Session}){
  const [p,setP]=useState(session.profile),[page,setPage]=useState<Page>('Practice'),[l,setLesson]=useState(session.first),[r,setRun]=useState(emptyRun),[modal,setModal]=useState<Modal>(null),[quiz,setQuiz]=useState<string[]>([])
  const [full,setFull]=useState(false),[time,tick]=useState(0),[notice,say]=useState(''),[error,setError]=useState('')
  const [expired,setExpired]=useState(false)
- const [storage]=useState(()=>writer(session.version,message=>{setError(message);if(!message)setExpired(false);else if(message.includes('session ended'))setExpired(true)}))
+ const [storage]=useState(()=>writer(session,message=>{setError(message);if(!message)setExpired(false);else if(message.includes('session ended'))setExpired(true)}))
  const test=page==='Typing Test',typing=test||page==='Practice',s=p.settings,limit=s.duration*1000,remaining=Math.max(0,limit-time)
  const [today,setToday]=useState(()=>day(s.zone)),ms=p.days[today]??0
  const running=useRef(r),profile=useRef(p),blocked=useRef(false),turn=useRef(0)
@@ -128,7 +127,7 @@ function App({session}:{session:Session}){
  const latest=p.history.at(-1)
  return <main className={`layout ${full?'full':''}`}>
  <div className="workspace">
- {typing?<Practice {...{p,l,r,ms,test,remaining,full,reset}} settings={()=>setModal('settings')} sentences={()=>apply(s.mode==='Passages'?{...s,mode:s.back??'Guided'}:{...s,mode:'Passages',back:s.mode})} fullScreen={toggleFull} duration={duration=>apply({...s,duration})}/>:page==='Profile'?<ProfilePage logout={async()=>{try{await storage.flush();await api('logout','POST');if(session.local)sessionStorage.setItem('logged-out','1');location.reload()}catch(e){setError((e as Error).message)}}} {...{p,ms}}/>:<Wordbook {...{p,review}}/>}
+ {typing?<Practice {...{p,l,r,ms,test,remaining,full,reset}} settings={()=>setModal('settings')} sentences={()=>apply(s.mode==='Passages'?{...s,mode:s.back??'Guided'}:{...s,mode:'Passages',back:s.mode})} fullScreen={toggleFull} duration={duration=>apply({...s,duration})}/>:page==='Profile'?<ProfilePage logout={async()=>{try{await storage.flush();await api('logout','POST');remember(null);if(session.local)sessionStorage.setItem('logged-out','1');location.reload()}catch(e){setError((e as Error).message)}}} {...{p,ms}}/>:<Wordbook {...{p,review}}/>}
  </div>
  {!full&&<aside>
  <nav>{(Object.keys(nav) as Page[]).map(name=><button key={name} onClick={()=>changePage(name)} aria-current={page===name?'page':undefined}><Icon name={nav[name]}/>{name}</button>)}</nav>
@@ -141,11 +140,25 @@ function App({session}:{session:Session}){
  </Dialog>}
  </main>
 }
+// Asked as the page's script starts, before anything is drawn: what the server holds, and the vocabulary.
+const server=fetchState(),words=loadVocabulary(),early=instant(server)
 function Root(){
- const [session,set]=useState<Session|null>(),[error,report]=useState('')
- useEffect(()=>{load().then(set).catch(e=>report(e.message))},[])
+ // Shown at once from this browser's copy when there is one; the server's answer then confirms it,
+ // replaces it (another device saved since) or signs out.
+ const [session,set]=useState<Session|null|undefined>(early??undefined),[error,report]=useState('')
+ useEffect(()=>{
+  let live=true
+  server.then(async saved=>{
+   if(!saved){remember(null);if(live)set(null);return}
+   if(early&&saved.version===early.version)return
+   await words
+   const session=await open(saved)
+   if(live)set(session)
+  }).catch(e=>{if(live&&!early)report(e.message)})
+  return ()=>{live=false}
+ },[])
  if(import.meta.env.DEV&&location.hash==='#signin')return <SignIn/>
- if(session&&!(session.local&&sessionStorage.getItem('logged-out')))return <App session={session}/>
+ if(session&&!(session.local&&sessionStorage.getItem('logged-out')))return <App key={session.stamp} session={session}/>
  if(session===undefined)return <div className="center">{error?<><p>{error}</p><button onClick={()=>location.reload()}>Retry</button></>:'Loading…'}</div>
  return <SignIn/>
 }

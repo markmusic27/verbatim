@@ -280,3 +280,17 @@ test('the target speed is 60 wpm by default; a profile on the old default moves 
   assert.equal(paced({...old, settings: {...before, target: 70}}).settings.target, 70)
   assert.equal(paced({...moved, settings: {...moved.settings, target: 45}}).settings.target, 45)
 })
+
+test('the vocabulary word can land anywhere in a lesson, first and last included', () => {
+  const profile = initial()
+  const places = new Set()
+  let first = false, last = false
+  for (let i = 0; i < 600; i++) {
+    const made = lesson(profile), words = made.text.split(' '), at = words.indexOf(made.quiz[0])
+    assert.ok(at >= 0)
+    places.add(at)
+    first ||= at === 0
+    last ||= at === words.length - 1
+  }
+  assert.ok(first && last && places.size > 12, [...places].join(' '))
+})

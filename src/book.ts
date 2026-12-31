@@ -9,10 +9,23 @@ export type Row=[string,string,number,1?]
 export let vocabulary:Word[]=own
 export function useIndex(rows:Row[]){
  const names=new Set(rows.map(r=>r[0]))
- vocabulary=[...rows.map(([word,kind,rarity,archaic])=>({word,kind,rarity,archaic:!!archaic,basic:false})),...own.filter(v=>!names.has(v.word)).map(v=>({...v,basic:true}))]
+ // Meanings already fetched carry over when a newer index replaces the one in use.
+ const had=new Map(vocabulary.filter(v=>!v.basic&&v.meaning).map(v=>[v.word,v]))
+ vocabulary=[...rows.map(([word,kind,rarity,archaic])=>({...had.get(word),word,kind,rarity,archaic:!!archaic,basic:false})),...own.filter(v=>!names.has(v.word)).map(v=>({...v,basic:true}))]
+}
+// The index as last fetched is kept in this browser, so the first lesson doesn't wait for the network.
+const kept='verbatim-vocabulary'
+let inUse=''
+export function recallVocabulary(){
+ try{const text=localStorage.getItem(kept);if(!text)return false;const rows=JSON.parse(text);useIndex(rows);inUse=JSON.stringify(rows);return true}catch{return false}
 }
 export async function loadVocabulary(){
- try{const res=await fetch('/vocab-index.json');if(res.ok)useIndex(await res.json())}catch{/* No files yet, or offline: the list in the app stands. */}
+ try{
+  const res=await fetch('/vocab-index.json');if(!res.ok)return
+  const rows=await res.json(),text=JSON.stringify(rows);if(text===inUse)return
+  useIndex(rows);inUse=text
+  try{localStorage.setItem(kept,text)}catch{/* No room, or no storage: it is fetched again next time. */}
+ }catch{/* No files yet, or offline: the list in the app stands. */}
 }
 // Meanings live in one small file per first two letters, vocab/ab.json: {word: [meaning, example, ...wrong]}.
 const shards=new Map<string,Promise<Record<string,string[]>>>()

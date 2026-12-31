@@ -212,7 +212,7 @@ export function createApp({ production = null, store, serve, oneProcess = true, 
     if (request.method === 'GET') {
       const [signedIn, state] = await Promise.all([authenticated(), store.read()])
       if (!signedIn) fail(401, 'Sign in required')
-      return json({ version: Number(state.version), data: JSON.parse(state.data) })
+      return json({ version: Number(state.version), data: JSON.parse(state.data), local })
     }
     if (!await authenticated()) fail(401, 'Sign in required')
     if (request.method !== 'PUT') fail(405, 'Method not allowed')

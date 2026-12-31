@@ -155,7 +155,8 @@ export function lesson(p:Profile,test=false,quiz:Word[]=test?[]:drawQuiz(p)):Les
    if(s.numbers&&result.length%10===6)w=String(Math.floor(random()*990)+10)
    used.add(w);result.push(w);len+=w.length+1
  }
- quiz.forEach((v,i)=>result.splice(Math.floor((i+1)*result.length/(quiz.length+1)),0,v.word))
+ // A vocabulary word can land anywhere in the lesson, first and last included.
+ quiz.forEach(v=>result.splice(Math.floor(random()*(result.length+1)),0,v.word))
  const keys=result.filter(w=>/^[a-z]+$/.test(w))
  let start=true
  const text=result.map((w,i)=>{
