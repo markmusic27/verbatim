@@ -111,7 +111,7 @@ const favicons=Object.fromEntries([180,192,512].map(size=>[size,size===512?maste
 const mascot=png(svg(48,48,crayon('fav',11,{ink,speck:.3,weight:.1})+draw(keyboard,'fav')),360)
 // What a link to the site shows in Messages and other chats: him small in the middle of a wide, very light beige
 // card, drawn in a dark brown rather than the favicon's black (he asked for both).
-const card='#f6f2e9',figure=portrait('#2b211a').toString('base64')
+const card='#f6f4f0',figure=portrait('#201b18').toString('base64')
 const social=png(svg(1200,630,`<rect width="1200" height="630" fill="${card}"/><image x="465" y="180" width="270" height="270" image-rendering="optimizeQuality" xlink:href="data:image/png;base64,${figure}"/>`),1200)
 
 // The sprite on disk before this build (or the one given as a third argument), kept for the sheet's
