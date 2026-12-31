@@ -4,6 +4,7 @@ import {choices, draw, drawQuiz, filled, initial, lesson, nextReview, prepare} f
 import {fill, loadVocabulary, vocabulary} from './src/book.ts'
 import {anchored, faults, shape, uses} from './scripts/vocab/check.mjs'
 import {cap, clean, firstSentence, oneWord} from './scripts/vocab/lib.mjs'
+import {rarity} from './scripts/vocab/frequency.mjs'
 
 const source = {word: 'algebra', kind: 'n', about: 'Branch of mathematics', setting: 'Algebra is a branch of mathematics that deals with abstract systems.'}
 const good = {m: 'the study of quantities through symbols and equations.', e: 'She used algebra to turn the abstract problem into two equations.',
@@ -32,7 +33,14 @@ test('an entry passes only within the limits, without giving the word away, and 
   assert.match(check({x: good.x.slice(1)})[0], /exactly three/)
   assert.match(check({x: [good.x[0], good.x[0], good.x[1]]})[0], /not distinct/)
   assert.match(check({m: 'Étude of quantities'})[0], /ASCII/)
-  assert.ok(uses('Bhutan lies in the Himalayas.', 'Bhutan', 'p') && !uses('bhutan lies there', 'Bhutan', 'p') && uses('Oases dot it; an oasis', 'oasis', 'n'))
+  assert.ok(uses('Bhutan lies in the Himalayas.', 'Bhutan', 'p') && !uses('bhutan lies there', 'Bhutan', 'p') && uses('Oases dot it; an oasis', 'oasis', 'n') && uses('Hunger compelled them', 'compel', 'v'))
+})
+
+test('rarity goes by how many people know an ordinary word, and by frequency for names', () => {
+  const study = new Map([['cadaverous', .86], ['diaspora', .72], ['martinet', .4], ['desuetude', .22], ['boston', .1]])
+  assert.deepEqual(['cadaverous', 'diaspora', 'martinet', 'desuetude'].map(word => rarity({word, kind: 'n'}, study)), [0, 1, 2, 3])
+  assert.equal(rarity({word: 'Boston', kind: 'p'}, study), 0)
+  assert.equal(rarity({word: 'zzyzxian', kind: 'a'}, study), 3)
 })
 
 // Last, because loading replaces the vocabulary for the rest of this file.

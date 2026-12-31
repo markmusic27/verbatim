@@ -4,14 +4,14 @@
 // entries by first two letters: {word: [meaning, example, wrong, wrong, wrong]}.
 import {mkdirSync, rmSync, statSync} from 'node:fs'
 import {join, resolve} from 'node:path'
-import {count, readRows, root, writeWhole} from './lib.mjs'
-import {tier, tiers} from './frequency.mjs'
+import {count, prevalence, readRows, root, writeWhole} from './lib.mjs'
+import {rarity, tiers} from './frequency.mjs'
 
 const out = resolve(process.argv[2] ?? join(root, 'public')), shards = join(out, 'vocab')
 const rows = readRows('checked.jsonl').sort((a, b) => a.word < b.word ? -1 : 1)
 rmSync(shards, {recursive: true, force: true})
 mkdirSync(shards, {recursive: true})
-const index = rows.map(r => [r.word, r.kind, tier(r.word), ...(r.archaic ? [1] : [])])
+const study = prevalence(), index = rows.map(r => [r.word, r.kind, rarity(r, study), ...(r.archaic ? [1] : [])])
 const files = Map.groupBy(rows, r => r.word.slice(0, 2).toLowerCase())
 for (const [key, list] of files) writeWhole(join(shards, `${key}.json`), JSON.stringify(Object.fromEntries(list.map(r => [r.word, [r.meaning, r.example, ...r.wrong]]))))
 // Last, so the index never names a word whose file isn't there yet.

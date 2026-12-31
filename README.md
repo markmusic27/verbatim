@@ -63,7 +63,7 @@ Rarity isn't a judgment call. It comes from where the word, or an inflected form
 
 A word I answer correctly is learned and never asked again. A word I miss, or admit I don't know, comes back ten minutes later and keeps coming back until I get it right. Every draw uses the browser's cryptographic random source.
 
-There are 340 words today. A pipeline for a much larger vocabulary, sourced from Wikipedia's vital articles, Wikidata and Wiktionary instead of written by hand, is in progress under `scripts/vocab`.
+There are 3,560 words, none of them written by hand. They come from Wikipedia's vital articles, the curated GRE and SAT lists, A.Word.A.Day, and 75 free books by writers from Chesterton to Woolf; words nearly everyone knows are left out, and a small language model writes each meaning, example and set of wrong answers from the sourced context. The pipeline is in `scripts/vocab`.
 
 ## Daily goal and streak
 

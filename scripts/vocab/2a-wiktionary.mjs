@@ -1,6 +1,6 @@
 // Step 2a: boils kaikki.org's English Wiktionary (3.4 GB of JSON lines, streamed from its .gz) down to
 // one small line per one-word entry, so the other steps can load it: wiktionary.jsonl
-//   {w word, p part of speech, s senses: [{g gloss, t tags, q example}], l 1 when a sense left out here is in use}
+//   {w word, p part of speech, s senses: [{g gloss, t tags, q example}], l 1 when a sense left out here is in use, to the entry a mere spelling variant points at}
 // Download first, into data/vocab/raw/wiktionary/english.jsonl.gz:
 //   https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz
 import {createReadStream, createWriteStream, renameSync} from 'node:fs'
@@ -36,7 +36,12 @@ for await (const line of createInterface({input: input.pipe(createGunzip({chunkS
     const t = s.tags?.filter(tag => noted.has(tag))
     return {g, ...(t?.length && {t}), ...(q && {q})}
   }).filter(s => s.g.length > 3)
-  if (!senses.length) continue
+  if (!senses.length) {
+    // "Succor" has no meaning of its own here, only "American spelling of succour": note where to look.
+    const other = entry.senses.find(s => s.alt_of && !s.tags?.some(t => ['abbreviation', 'initialism', 'acronym', 'misspelling', 'obsolete', 'archaic'].includes(t)))?.alt_of[0].word
+    if (other && /^[A-Za-z]{4,17}$/.test(other)) out.write(JSON.stringify({w: entry.word, p: kind, s: [], to: other}) + '\n')
+    continue
+  }
   // Ketchup's main sense only says "short for tomato ketchup". It defines nothing, but it does show that
   // the word is alive, whatever the tags on its other senses.
   const alive = entry.senses.some(s => s.tags?.some(t => pointer.has(t)) && !s.tags.some(t => ['archaic', 'obsolete', 'dated', 'misspelling'].includes(t)))

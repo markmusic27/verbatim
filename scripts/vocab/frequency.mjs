@@ -10,4 +10,12 @@ const forms = w => [w, w + 's', w + 'es', w + 'd', w + 'ed', w + 'ing', w + 'ly'
   ...(w.endsWith('y') ? [w.slice(0, -1) + 'ies', w.slice(0, -1) + 'ied'] : [])]
 export const rank = word => Math.min(...forms(word.toLowerCase()).map(form => ranks.get(form) ?? Infinity))
 export const tier = word => { const best = rank(word); return best <= 35_000 ? 0 : best <= 90_000 ? 1 : best < Infinity ? 2 : 3 }
+// The rarity of a sourced word. Wikipedia seldom says "cadaverous", so by frequency it would be one in a
+// krillion, though 86% of people know it. Ordinary words go by the share of people who recognized them in
+// the prevalence study (step 2c): schooler from 80%, rare from 55%, deep cut from 30%. Names, and words the
+// study lacks, go by frequency as above.
+export const rarity = ({word, kind}, study) => {
+  const share = kind === 'p' ? undefined : study.get(word)
+  return share === undefined ? tier(word) : share >= .8 ? 0 : share >= .55 ? 1 : share >= .3 ? 2 : 3
+}
 export const tiers = ['schooler', 'rare', 'deep cut', 'one in a krillion']

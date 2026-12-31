@@ -38,6 +38,9 @@ export async function cached(file, make) {
   return readFileSync(file, 'utf8')
 }
 
+// Share of people who recognized each word: Brysbaert et al. (2019), see step 2c.
+export const prevalence = () => new Map(readFileSync(path('prevalence.tsv'), 'utf8').trim().split('\n').map(line => line.split('\t')).map(([word, share]) => [word, Number(share)]))
+
 // The word rule for every source: one word, plain letters, 4 to 16 of them.
 // ("constructor" is out because every JavaScript object already has a property of that name.)
 export const oneWord = title => /^[A-Za-z]{4,16}$/.test(title) && title.toLowerCase() !== 'constructor'

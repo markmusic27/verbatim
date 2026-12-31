@@ -28,6 +28,7 @@ export function uses(sentence, word, kind) {
   const base = escape(word), forms = [`${base}(?:s|es|d|ed|ing)?`]
   if (word.endsWith('e')) forms.push(`${base.slice(0, -1)}ing`)
   if (word.endsWith('y')) forms.push(`${base.slice(0, -1)}(?:ies|ied)`)
+  if (/[aeiou][bdglmnprt]$/.test(word)) forms.push(`${base}${word.at(-1)}(?:ed|ing)`) // compelled
   return new RegExp(`\\b(?:${forms.join('|')})\\b`, kind === 'p' ? '' : 'i').test(sentence)
 }
 
