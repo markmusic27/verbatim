@@ -32,8 +32,15 @@ const base = list(`rain near lean line earn real rail airline nine inner linear 
  model policy reward compute vector training inference signal motion control feedback sample experiment research system data
  earlier relearn renal linen retain retina trail alter alert later learner terrain trainer entertain internal rational
  national material natural literal tolerant relation lantern eternal interest`)
+// American spelling throughout (color, labor, center, organized). The frequency list is drawn from
+// Wikipedia, which mixes both, so each British spelling gives way to its American one. A few entries
+// of the spelling table are how Americans write the word too, or a different word, and stay.
+const british = JSON.parse(readFileSync('node_modules/american-british-english-translator/data/british_spellings.json', 'utf8'))
+const shared = new Set(list('dialogue buses gauge archaeology aesthetic sheikh analyses cancellation gases disc discs axe'))
+const gone = new Set(list('whilst amongst tonne tonnes'))
+const american = word => !shared.has(word) && british[word] || word
 const keep = word => /^[a-z]{3,12}$/.test(word) && english.has(word) && !skip.has(word) && !names.has(word) && (word.length > 3 || short.has(word))
-const corpus = [...new Set([...base, ...words.getMostPopular(26000).filter(keep)])].slice(0, 9000)
+const corpus = [...new Set([...base, ...words.getMostPopular(26000).filter(keep)].filter(word => !gone.has(word)).map(american))].slice(0, 9000)
 writeFileSync('src/words.json', JSON.stringify(corpus))
 const within = letters => corpus.filter(word => new RegExp(`^[${letters}]+$`).test(word)).length
 console.log(corpus.length, 'words;', within('eniarl'), 'from six letters;', within('eniarlt'), 'from seven;', corpus.filter(w => w.includes('q')).length, 'with q')

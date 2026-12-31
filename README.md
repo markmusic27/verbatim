@@ -41,8 +41,8 @@ A letter is **solid** once it has at least ten timed hits, $r$ is at or above th
 - The next letter unlocks only when every unlocked letter is solid.
 - If a letter I'd already learned slips, practice drops back to it until it recovers.
 
-> **Why the key tiles change colour:**
-> each tile blends from red to green by how close that letter's speed is to the target, $r / \text{target}$. The blend is done in OKLab, which reproduces the colours of keybr's tiles exactly.
+> **Why the key tiles change color:**
+> each tile blends from red to green by how close that letter's speed is to the target, $r / \text{target}$. The blend is done in OKLab, which reproduces the colors of keybr's tiles exactly.
 
 Hovering a letter shows its history, with a least-squares curve fitted through its speed lesson by lesson: a line for a few lessons, a parabola from five, a cubic from ten. The "learning rate" is that curve's slope at the latest lesson.
 
@@ -107,4 +107,4 @@ To host it, either deploy the repository to Vercel with a Supabase project for s
 
 ## Credits
 
-The practice screen's layout, colours and keyboard are modelled on [keybr.com](https://www.keybr.com/), which is the reason this exists. The typing test borrows its manners from [Monkeytype](https://monkeytype.com/). Fonts are Ubuntu Mono, Open Sans and Crimson Pro; their licenses, and the word list's, are in `public/`.
+The practice screen's layout, colors and keyboard are modeled on [keybr.com](https://www.keybr.com/), which is the reason this exists. The typing test borrows its manners from [Monkeytype](https://monkeytype.com/). Fonts are Ubuntu Mono, Open Sans and Crimson Pro; their licenses, and the word list's, are in `public/`.

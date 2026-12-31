@@ -171,7 +171,7 @@ export const advanced: {word: string; kind: 'a' | 'n' | 'v'; meaning: string; ex
   {word: 'ineluctable', kind: 'a', meaning: 'Impossible to evade, as a conclusion or fate', example: 'The ineluctable logic of compound interest rewards those who save early.'},
   {word: 'ingenuous', kind: 'a', meaning: 'Innocently frank and unsuspecting', example: 'Her ingenuous question about the budget exposed the whole scheme.'},
   {word: 'inimical', kind: 'a', meaning: 'Tending to obstruct or harm', example: 'Constant chat notifications are inimical to the deep focus that hard problems require.'},
-  {word: 'insouciant', kind: 'a', meaning: 'Showing a casual lack of concern', example: 'He gave an insouciant shrug when told the flight was cancelled.'},
+  {word: 'insouciant', kind: 'a', meaning: 'Showing a casual lack of concern', example: 'He gave an insouciant shrug when told the flight was canceled.'},
   {word: 'inure', kind: 'v', meaning: 'To accustom someone to something unpleasant', example: 'Years of night shifts had inured her to the hospital\'s constant beeping.'},
   {word: 'invective', kind: 'n', meaning: 'Insulting, abusive language hurled at a target', example: 'The comment section filled with invective after the referee\'s call.'},
   {word: 'inveigle', kind: 'v', meaning: 'To persuade someone through deception or flattery', example: 'He inveigled his roommate into covering his Saturday shift.'},

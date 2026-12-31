@@ -9,7 +9,7 @@ export function Icon({name}:{name:string}){
 export function Digits({n}:{n:number}){
  return <span className="digits" aria-label={String(n)}>{[...String(n)].map((c,i)=><span key={i} className="digit" aria-hidden="true" style={{maskSize:`${names.length}em 1em`,maskPosition:`${-(names.indexOf('d'+c)+.2)}em 0`}}/>)}</span>
 }
-// A word's rarity, named and coloured: grey, red, purple, and moving gold for the rarest. Archaic words say so beside it.
+// A word's rarity, named and colored: gray, red, purple, and moving gold for the rarest. Archaic words say so beside it.
 export function Rarity({tier,archaic}:{tier:number;archaic?:boolean}){
  return <span className="tags"><span className={`rarity r${tier}`}>{['Schooler','Rare','Deep cut','One in a krillion'][tier]}</span>{archaic&&<span className="rarity archaic">Archaic</span>}</span>
 }

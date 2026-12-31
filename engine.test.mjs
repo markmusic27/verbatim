@@ -236,7 +236,7 @@ test('every lesson has a vocabulary word, and its rarity follows the odds', () =
   assert.equal(draw(.6, due, fresh, false).name, 'r')
   assert.equal(draw(.9, due, fresh, false).name, 'd')
   assert.equal(draw(.99, due, fresh, false).name, 'k')
-  // A rarity with nothing left hands over to its nearest neighbour.
+  // A rarity with nothing left hands over to its nearest neighbor.
   assert.equal(draw(.99, [], fresh.slice(0, 3), false).name, 'd')
   assert.equal(draw(.1, due, [], false).name, 'missed')
   assert.equal(draw(.1, [], []), undefined)

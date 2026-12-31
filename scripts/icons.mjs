@@ -63,10 +63,10 @@ export const names=Object.keys(icons).filter(name=>!["moon","sun","help","check"
 // - the specks: the peaks of a second noise, kept only in a thin band on and right beside the mark (no
 //   speckled paper), so the edge breaks into stipple and a few specks stray just outside.
 // `speck` is the grain in drawing units (the box is 48). Size it for the pixels the drawing finally gets on
-// screen, not the pixels it is rendered at: grain finer than a screen pixel is averaged into grey fuzz when
+// screen, not the pixels it is rendered at: grain finer than a screen pixel is averaged into gray fuzz when
 // the image is scaled down. `weight` thickens every mark a touch.
 // (Mind that `ink` parses: a NaN in the last matrix makes resvg drop it silently, threshold and all, which
-// is what once left every mark in a soft grey halo.)
+// is what once left every mark in a soft gray halo.)
 const rgb=hex=>(hex.length===4?hex.replace(/\w/g,'$&$&'):hex).match(/\w\w/g).map(c=>(parseInt(c,16)/255).toFixed(3))
 export const crayon=(id,seed,{ink='#000',speck=1,weight=0}={})=>{
  const [r,g,b]=rgb(ink)
@@ -99,7 +99,7 @@ const strip=(ink,list=names)=>png(svg(list.length*48,48,list.map((name,i)=>crayo
 const sprite=strip('#000')
 
 // The favicon is the crayon keyboard himself, the way theodore.net does its bear: black crayon on a
-// flat light-grey square, no rounding (a shade paler than that site's #dadada, with a lighter line: he asked for it lighter). Like that site, the page links one large picture and
+// flat light-gray square, no rounding (a shade paler than that site's #dadada, with a lighter line: he asked for it lighter). Like that site, the page links one large picture and
 // leaves the scaling to the browser, which does it more smoothly than a tiny hand-made copy would look.
 // The sign-in page gets him on nothing, in the page's ink.
 const tile='#ececec',ink='#282640'
@@ -109,9 +109,10 @@ const master=portrait('#000000',`<rect width="48" height="48" fill="${tile}"/>`)
 const shrunk=size=>png(svg(size,size,`<image width="${size}" height="${size}" image-rendering="optimizeQuality" xlink:href="data:image/png;base64,${master.toString('base64')}"/>`),size)
 const favicons=Object.fromEntries([180,192,512].map(size=>[size,size===512?master:shrunk(size)]))
 const mascot=png(svg(48,48,crayon('fav',11,{ink,speck:.3,weight:.1})+draw(keyboard,'fav')),360)
-// What a link to the site shows in Messages and other chats: the same flat tile, wide, with him small in the middle.
-const figure=portrait('#000000').toString('base64')
-const social=png(svg(1200,630,`<rect width="1200" height="630" fill="${tile}"/><image x="465" y="180" width="270" height="270" image-rendering="optimizeQuality" xlink:href="data:image/png;base64,${figure}"/>`),1200)
+// What a link to the site shows in Messages and other chats: him small in the middle of a wide, very light beige
+// card, drawn in a dark brown rather than the favicon's black (he asked for both).
+const card='#f6f2e9',figure=portrait('#2b211a').toString('base64')
+const social=png(svg(1200,630,`<rect width="1200" height="630" fill="${card}"/><image x="465" y="180" width="270" height="270" image-rendering="optimizeQuality" xlink:href="data:image/png;base64,${figure}"/>`),1200)
 
 // The sprite on disk before this build (or the one given as a third argument), kept for the sheet's
 // before-and-after; then write everything.
@@ -165,7 +166,7 @@ const page=(bg,fg,y,zoomed)=>{
  ${cells(real,44,0,m,24,y+h+14,44,8)}${cells(plain,22,0,m,24+m*52+24,y+h+25,22,6)}${wrap(real,44,16,24,y+h+70,88)}`,h+70+Math.ceil(m/16)*88+16]
 }
 const [light,a]=page(tile,ink,0,true),[dark,b]=page('#333','#9f9999',a,false)
-// Before (left of each pair of rows, a grey bar) and after (a dark bar), at 50, 56 and 68 px.
+// Before (left of each pair of rows, a gray bar) and after (a dark bar), at 50, 56 and 68 px.
 const picked=['help','practice','profile','vocabulary'].map(name=>names.indexOf(name))
 let c=a+b+16
 const compare=[50,56,68].flatMap(size=>[[before,'#bbb'],[sprite,ink]].map(([buf,mark])=>{

@@ -102,8 +102,8 @@ progress::-moz-progress-bar { background: var(--fast); }
 .trail circle { fill: var(--chart-wpm); }
 .cursor { position: absolute; left: 0; top: -.14em; height: .08em; background: var(--ink); transition: transform .08s ease-out, width .08s ease-out; pointer-events: none; }
 .cursor.missed { background: var(--miss); }
-/* Text waits in grey and turns to the ink colour as it is typed (the reverse of keybr). Letters skipped
-   in a test stay grey. */
+/* Text waits in gray and turns to the ink color as it is typed (the reverse of keybr). Letters skipped
+   in a test stay gray. */
 .lines { color: var(--ahead); }
 .correct { color: var(--ink); }
 .wrong { color: var(--miss); }
@@ -130,10 +130,10 @@ h3 { font-size: 1.45em; line-height: 1.2; }
 .digit { display: inline-block; width: .6em; height: 1em; background: currentColor; mask: url('./icons.png') no-repeat; }
 .digits { display: inline-flex; }
 /* The goal bar, as keybr draws it: a box a shade darker than the page for what is left, and for what
-   is done a white box with a grey line just inside its edge. No green. */
+   is done a white box with a gray line just inside its edge. No green. */
 .goal-bar { position: relative; flex: none; width: min(33em, 62%); height: .8em; background: #f6f3f3; }
 .goal-bar .fill { position: absolute; inset: 0 auto 0 0; background: #fff; box-shadow: inset 0 0 0 1px #dcd3d3; }
-/* The streak is quiet: always the same pale grey, never animated, and absent when there is no streak. */
+/* The streak is quiet: always the same pale gray, never animated, and absent when there is no streak. */
 .streak { display: inline-flex; align-items: center; gap: .02em; margin: -.3em 0 -.2em; font-size: 1.3em; color: #cfcad4; cursor: default; }
 .icon { display: inline-block; flex: none; width: 1.5em; height: 1.5em; background: currentColor; mask: url('./icons.png') no-repeat; vertical-align: middle; }
 .tools { position: absolute; top: 0; right: 0; display: flex; gap: .1em; }
@@ -238,7 +238,7 @@ select {
 }
 select:hover, select:focus { border-color: #c9c3cf; outline: none; }
 dialog .option { display: flex; gap: 1em; align-items: baseline; padding: .75em 1.1em; text-align: left; }
-/* Rarity: schooler grey, rare red, deep cut purple, one in a krillion in moving gold. */
+/* Rarity: schooler gray, rare red, deep cut purple, one in a krillion in moving gold. */
 .rarity { font-family: var(--mono); font-size: .82em; letter-spacing: .03em; white-space: nowrap; }
 .rarity.r0 { color: #9d9aa6; }
 .rarity.archaic { color: #8c7355; }
