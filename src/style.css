@@ -254,7 +254,7 @@ dialog .option { display: flex; gap: 1em; align-items: baseline; padding: .75em 
     linear-gradient(90deg, #c92a0a 0 12.5%, #e8590c 0 25%, #f08c00 0 37.5%, #fab005 0 50%, #ffd43b 0 62.5%, #fab005 0 75%, #f08c00 0 87.5%, #e8590c 0) 0 0 / 64px 100%;
   -webkit-background-clip: text; background-clip: text; animation: gold 1.3s steps(16) infinite;
 }
-@keyframes gold { to { background-position: 0 0, -64px 0; } }
+@keyframes gold { to { background-position: 0 0, 64px 0; } }
 @media (prefers-reduced-motion: reduce) { .rarity.r3 { animation: none; } }
 .word-name, .tags { display: inline-flex; align-items: baseline; gap: 1em; }
 .dialog-head .tags { position: absolute; right: 4.4em; top: calc(1em / .9); height: calc(2.4em / .9); align-items: center; font-size: .9em; line-height: 1; }
