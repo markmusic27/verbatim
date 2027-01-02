@@ -4,6 +4,7 @@ import {Icon,Rarity} from './Icon.tsx'
 import {SignIn} from './SignIn.tsx'
 import {choices,clock,day,emptyRun,finish,goal,nextReview,order,prepare,strike,type Lesson,type Profile,type Settings as Options} from './engine.ts'
 import {fill,loadVocabulary,vocabulary,type Word} from './book.ts'
+import {More} from './More.tsx'
 import {Practice,PracticeSettings} from './Practice.tsx'
 import {ProfilePage,Wordbook} from './Profile.tsx'
 import {api,fetchState,instant,open,remember,writer,download,type Session} from './storage.ts'
@@ -40,7 +41,7 @@ function Question({word,item,grade,next}:Asked&{item:Word}){
  useEffect(()=>{const handle=(e:KeyboardEvent)=>{if(e.metaKey||e.altKey||e.ctrlKey||e.repeat)return;if(/^[0-4]$/.test(e.key)){e.preventDefault();select(+e.key-1)}if(e.key==='Enter'){e.preventDefault();if(answer!==null)next()}};window.addEventListener('keydown',handle);return ()=>window.removeEventListener('keydown',handle)})
  return <><div className="dialog-head"><p className="soft">What does this word mean?</p><Rarity tier={item.rarity} archaic={item.archaic}/><h2 className="quiz-word">{word}</h2></div><div className="dialog-body"><div className="grid gap-2">{options.map((v,i)=><button className={`option ${answer===null?'':v.right?'right':answer===i?'incorrect':''}`} key={v.meaning} disabled={answer!==null} onClick={()=>select(i)}><code>{i+1}</code>{v.meaning}</button>)}
  <button className={`option unsure ${answer===-1?'incorrect':''}`} disabled={answer!==null} onClick={()=>select(-1)}><code>0</code>Don't know</button></div>
- {answer!==null&&<p className="soft example">{item.example}</p>}</div>
+ {answer!==null&&<><p className="soft example">{item.example}</p><More word={word}/></>}</div>
  {/* The bottom band is the verdict: green when right, red when wrong, and its button becomes Continue. */}
  <div className={`actions ${answer===null?'':right?'hit':'slip'}`} role="status">{answer!==null&&<span className="verdict">{right?'Correct':answer===-1?'Now you know':'Not quite'}</span>}
  <button className={answer!==null?'primary':''} onClick={next}>{answer===null?'Skip':'Continue'}</button></div></>

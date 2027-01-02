@@ -45,3 +45,15 @@ export async function fill(list:Word[]){
   ;[v.meaning,v.example]=entry;v.wrong=entry.slice(2)
  }))
 }
+// More about a word, for after it has been answered: a few lines and a couple of pictures, kept like the
+// meanings in one small file per first two letters, context/go.json: {word: {t, s: [name, address], i: [[picture, what it shows, its page]]}}.
+export type Context={text:string;source?:[string,string];images:{src:string;alt:string;page?:string}[]}
+type Kept={t:string;s?:[string,string];i?:[string,string,string?][]}
+const notes=new Map<string,Promise<Record<string,Kept>>>()
+// Resolves to null for a word that has none (yet), or when its file can't be had.
+export function context(word:string):Promise<Context|null>{
+ const key=word.slice(0,2).toLowerCase()
+ let file=notes.get(key)
+ if(!file){file=fetch(`/context/${key}.json`).then(res=>res.ok?res.json():{},()=>({}));notes.set(key,file)}
+ return file.then(words=>{const kept=words[word];return kept?{text:kept.t,source:kept.s,images:(kept.i??[]).map(([src,alt,page])=>({src,alt,page}))}:null})
+}
