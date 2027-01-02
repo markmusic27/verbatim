@@ -3,7 +3,7 @@
 // it shows, its page], ...]}}. A later line for the same word replaces an earlier one.
 import {mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
 
-const limit = {text: 420, images: 2}
+const limit = {text: 420, images: 2} // the page shows a word's first two pictures
 const known = new Set(JSON.parse(readFileSync('public/vocab-index.json', 'utf8')).map(row => row[0]))
 const shards = new Map()
 let kept = 0
